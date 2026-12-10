@@ -1,5 +1,5 @@
 
-import { HttpRequest, provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
+import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { inject, TestBed } from '@angular/core/testing';
 import { NgxsModule, Store } from '@ngxs/store';
@@ -49,18 +49,14 @@ describe('AuthState', () => {
       // Then check http
       const postLogin = http.expectOne({ method: 'POST', url: '/ExempleAuthorization/login' });
       postLogin.flush({}, { headers: { 'x-auth-token': 'x token' } });
-      const getAuthorize = http.expectOne((req: HttpRequest<void>) =>
-        req.method === 'GET' &&
-        req.url === '/ExempleAuthorization/oauth/authorize' &&
-        req.params.get('response_type') === 'code' &&
-        req.params.get('client_id') === 'test_service_user' &&
-        req.params.get('scope') === 'account:read account:update login:head login:read login:create login:update' &&
-        req.params.get('code_challenge_method') === 'S256');
-      getAuthorize.flush({}, { headers: { location: 'code=code123' } });
-      const postToken = http.expectOne({ method: 'POST', url: '/ExempleAuthorization/oauth/token' });
-      postToken.flush({
-        expires_in: 300
-      });
+      let getLogin = http.expectOne({ method: 'GET', url: '/ExempleService/ws/v1/logins/jean.dupond@gmail.com' });
+      getLogin.flush({}, { headers: { location: '/ExempleAuthorization/oauth/authorize' } });
+      const getAuthorize = http.expectOne({ method: 'GET', url: '/ExempleAuthorization/oauth/authorize' });
+      getAuthorize.flush({}, { headers: { location: '/token' } });
+      const getToken = http.expectOne({ method: 'GET', url: '/token' });
+      getToken.flush({});
+      getLogin = http.expectOne({ method: 'GET', url: '/ExempleService/ws/v1/logins/jean.dupond@gmail.com' });
+      getLogin.flush('123');
       http.verify();
 
       // And check store

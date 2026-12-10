@@ -17,6 +17,7 @@ router.get('/:username', (req, res) => {
     const id = get(req.params.username);
     if (id) {
         res.status(200)
+            .location('/oauth/authorize')
             .contentType('application/json')
             .send(`"${id}"`);
     } else {

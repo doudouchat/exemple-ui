@@ -14,15 +14,13 @@ import { Logout } from './auth/shared/auth.action';
 import { AnonymousGuard, AuthenticatedGuard } from './auth/shared/auth.guard';
 import { AuthService } from './auth/shared/auth.service';
 import { AUTHENTICATE_STATE_TOKEN, AuthState, AuthStateModel } from './auth/shared/auth.state';
-import { Authenticate } from './shared/app.action';
 import { AppInterceptor } from './shared/app.interceptor';
-import { AppState } from './shared/app.state';
 
 export const appConfig: ApplicationConfig = {
   providers: [
     importProvidersFrom(
       AppRoutingModule,
-      NgxsModule.forRoot([AccountState, AppState, AuthState], {
+      NgxsModule.forRoot([AccountState, AuthState], {
         developmentMode: !environment.production
       }),
       NgxsStoragePluginModule.forRoot({
@@ -38,14 +36,6 @@ export const appConfig: ApplicationConfig = {
         return store.dispatch(new GetAccountByUsername(authState.username)).pipe(tap(() => store.selectOnce(AUTHENTICATE_STATE_TOKEN)), catchError(() => store.dispatch(new Logout())));
       }
       return of(authState);
-    }),
-    provideAppInitializer(() => {
-      const store = inject(Store);
-      const authState: AuthStateModel = store.selectSnapshot(AUTHENTICATE_STATE_TOKEN);
-      if (!authState.authenticate) {
-        return store.dispatch(new Authenticate());
-      }
-      return of(true);
     }),
     {
       provide: HTTP_INTERCEPTORS,
