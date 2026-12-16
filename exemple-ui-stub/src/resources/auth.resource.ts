@@ -1,15 +1,8 @@
-import crypto from 'crypto';
 import { Router } from 'express';
 
 import { create, exists, get, remove } from '../services/auth.service';
 
 const router = Router();
-
-router.get('/oauth/authorize', (req, res) => {
-    res.status(200)
-        .location('http://localhost:8086/code=' + crypto.randomUUID())
-        .send();
-});
 
 router.put('/ws/v1/logins/:username', (req, res) => {
     const isPresent = exists(req.params.username);
@@ -49,12 +42,6 @@ router.post('/login', (req, res) => {
     } else {
         res.status(401).send();
     }
-});
-
-router.post('/oauth/token', (req, res) => {
-    res.status(200).send({
-        expires_in: 6000
-    });
 });
 
 export default router;
