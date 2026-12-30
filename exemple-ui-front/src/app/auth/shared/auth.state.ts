@@ -3,7 +3,7 @@ import { Action, State, StateContext, StateToken, Store } from '@ngxs/store';
 import { EMPTY, throwError } from 'rxjs';
 import { catchError, mergeMap } from 'rxjs/operators';
 
-import { GetAccountByUsername } from '../../account/shared/account.action';
+import { GetAccount } from '../../account/shared/account.action';
 import { MessageService } from '../../shared/message/message.service';
 import { Authenticate, Logout } from './auth.action';
 import { AuthService, UnauthorizedError } from './auth.service';
@@ -11,6 +11,7 @@ import { AuthService, UnauthorizedError } from './auth.service';
 export interface AuthStateModel {
   authenticate: boolean;
   username?: string;
+  id?: string;
 }
 
 export const AUTHENTICATE_STATE_TOKEN = new StateToken<AuthStateModel>('authenticate');
@@ -29,10 +30,10 @@ export class AuthState {
   @Action(Authenticate)
   authenticate(ctx: StateContext<AuthStateModel>, action: Authenticate) {
     return this.authService.authenticateUser(action.username, action.password).pipe(
-      mergeMap(() => {
-        ctx.setState({ authenticate: true, username: action.username });
+      mergeMap(id => {
+        ctx.setState({ authenticate: true, username: action.username, id });
         this.messageService.success('Success', 'Authenticate successfull');
-        return this.store.dispatch(new GetAccountByUsername(action.username));
+        return this.store.dispatch(new GetAccount(id));
       }),
       catchError(error => {
         if (error instanceof UnauthorizedError) {

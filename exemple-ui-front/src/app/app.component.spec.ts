@@ -63,15 +63,13 @@ describe('AppComponent', () => {
   describe('Forward to any template with authenticate', () => {
 
     beforeAll(() => {
-      window.localStorage.setItem('authenticate', JSON.stringify({ authenticate: true, username: 'john.doe@gmail.com' }));
+      window.localStorage.setItem('authenticate', JSON.stringify({ authenticate: true, username: 'john.doe@gmail.com', id: '99' }));
     });
 
     it('routing should have as template dummy refresh', inject(
       [HttpTestingController], (http) => {
 
         // Setup authenticate
-        const getLogin = http.expectOne({ method: 'GET', url: '/ExempleService/ws/v1/logins/john.doe@gmail.com' });
-        getLogin.flush(99);
         const getAccount = http.expectOne({ method: 'GET', url: '/ExempleService/ws/v1/accounts/99' });
         getAccount.flush({
           firstname: 'john',
@@ -98,9 +96,8 @@ describe('AppComponent', () => {
       [HttpTestingController], (http) => {
 
         // Setup authenticate
-        const getLogin = http.expectOne({ method: 'GET', url: '/ExempleService/ws/v1/logins/john.doe@gmail.com' });
-        getLogin.flush({}, { status: 403, statusText: 'access is forbidden' });
-        http.expectNone({ method: 'GET', url: '/ExempleService/ws/v1/accounts/99' });
+        const getAccount = http.expectOne({ method: 'GET', url: '/ExempleService/ws/v1/accounts/99' });
+        getAccount.flush({}, { status: 403, statusText: 'access is forbidden' });
         http.verify();
 
         fixture.detectChanges();

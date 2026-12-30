@@ -5,7 +5,7 @@ import { inject, TestBed } from '@angular/core/testing';
 import { NgxsModule, Store } from '@ngxs/store';
 import { MockProvider } from 'ng-mocks';
 
-import { GetAccountByUsername } from '../../account/shared/account.action';
+import { GetAccount } from '../../account/shared/account.action';
 import { MessageService } from '../../shared/message/message.service';
 import { Authenticate } from './auth.action';
 import { AuthState } from './auth.state';
@@ -55,10 +55,11 @@ describe('AuthState', () => {
       // And check store
       expect(store.selectSnapshot(state => state.authenticate.authenticate)).is.be.true;
       expect(store.selectSnapshot(state => state.authenticate.username)).is.be.eq('jean.dupond@gmail.com');
+      expect(store.selectSnapshot(state => state.authenticate.id)).is.be.eq('123');
 
       // And check dispatch & publish
       expect(publish).toHaveBeenCalledWith('Success', 'Authenticate successfull');
-      expect(dispatch).toHaveBeenCalledWith(new GetAccountByUsername('jean.dupond@gmail.com'));
+      expect(dispatch).toHaveBeenCalledWith(new GetAccount('123'));
     }));
 
   it('authenticate failure', inject(
@@ -78,6 +79,7 @@ describe('AuthState', () => {
       // And check store
       expect(store.selectSnapshot(state => state.authenticate.authenticate)).is.be.false;
       expect(store.selectSnapshot(state => state.authenticate.username)).is.be.undefined;
+      expect(store.selectSnapshot(state => state.authenticate.id)).is.be.undefined;
 
       // And check publish
       expect(publish).toHaveBeenCalledWith('Failure', 'Authenticate failure');
@@ -98,6 +100,7 @@ describe('AuthState', () => {
       // And check store
       expect(store.selectSnapshot(state => state.authenticate.authenticate)).is.be.false;
       expect(store.selectSnapshot(state => state.authenticate.username)).is.be.undefined;
+      expect(store.selectSnapshot(state => state.authenticate.id)).is.be.undefined;
 
     }));
 

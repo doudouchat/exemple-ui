@@ -41,17 +41,6 @@ export class LoginService {
     });
   }
 
-  getLogin(username: string): Observable<string> {
-
-    return this.http.get<string>(`/ExempleService/ws/v1/logins/${username}`,
-      {
-        headers: new HttpHeaders({
-          app: 'test',
-          version: 'v1'
-        })
-      });
-  }
-
   updateLogin(login: Login, previousLogin: Login): Observable<HttpResponse<void>> {
 
     return this.http.post<void>(`/ExempleAuthorization/ws/v1/logins/move`,

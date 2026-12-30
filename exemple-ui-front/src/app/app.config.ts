@@ -6,8 +6,8 @@ import { NgxsModule, Store } from '@ngxs/store';
 import { catchError, of } from 'rxjs';
 import { tap } from 'rxjs/operators';
 
+import { GetAccount } from './account/shared/account.action';
 import { environment } from '../environments/environment';
-import { GetAccountByUsername } from './account/shared/account.action';
 import { AccountState } from './account/shared/account.state';
 import { AppRoutingModule } from './app-routing.module';
 import { Logout } from './auth/shared/auth.action';
@@ -33,7 +33,7 @@ export const appConfig: ApplicationConfig = {
       const store = inject(Store);
       const authState: AuthStateModel = store.selectSnapshot(AUTHENTICATE_STATE_TOKEN);
       if (authState.username) {
-        return store.dispatch(new GetAccountByUsername(authState.username)).pipe(tap(() => store.selectOnce(AUTHENTICATE_STATE_TOKEN)), catchError(() => store.dispatch(new Logout())));
+        return store.dispatch(new GetAccount(authState.id)).pipe(tap(() => store.selectOnce(AUTHENTICATE_STATE_TOKEN)), catchError(() => store.dispatch(new Logout())));
       }
       return of(authState);
     }),

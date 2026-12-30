@@ -7,7 +7,7 @@ import { MockProvider } from 'ng-mocks';
 
 import { LoginService } from '../../login/shared/login.service';
 import { MessageService } from '../../shared/message/message.service';
-import { CreateAccount, GetAccountByUsername, UpdateAccount } from './account.action';
+import { CreateAccount, GetAccount, UpdateAccount } from './account.action';
 import { AccountService } from './account.service';
 import { AccountState } from './account.state';
 
@@ -229,11 +229,9 @@ describe('AccountState', () => {
         const dispatch = vi.spyOn(store, 'dispatch');
 
         // when dispatch
-        store.dispatch(new GetAccountByUsername('jean.dupond@gmail.com'));
+        store.dispatch(new GetAccount('99'));
 
         // Then check http
-        const getLogin = http.expectOne({ method: 'GET', url: '/ExempleService/ws/v1/logins/jean.dupond@gmail.com' });
-        getLogin.flush(99);
         const getAccount = http.expectOne({ method: 'GET', url: '/ExempleService/ws/v1/accounts/99' });
         getAccount.flush({
           firstname: 'john',
@@ -247,10 +245,9 @@ describe('AccountState', () => {
         expect(store.selectSnapshot(state => state.account.lastname)).is.be.eq('doe');
 
         // And check dispatch
-        expect(dispatch).toHaveBeenCalledWith(new Navigate(['/account'], { id: 99 }));
+        expect(dispatch).toHaveBeenCalledWith(new Navigate(['/account'], { id: '99' }));
       }));
 
   });
-
 
 });

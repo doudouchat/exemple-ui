@@ -10,7 +10,7 @@ import { Login } from '../../login/shared/login';
 import { LoginService } from '../../login/shared/login.service';
 import { MessageService } from '../../shared/message/message.service';
 import { Account } from './account';
-import { CreateAccount, GetAccount, GetAccountByUsername, UpdateAccount } from './account.action';
+import { CreateAccount, GetAccount, UpdateAccount } from './account.action';
 import { AccountService } from './account.service';
 
 export const ACCOUNT_STATE_TOKEN = new StateToken<Account>('account');
@@ -93,13 +93,6 @@ export class AccountState {
         const id = account.id;
         return this.store.dispatch(new Navigate(['/account'], { id }));
       }));
-  }
-
-  @Action(GetAccountByUsername)
-  getAccountByUsername(_ctx: StateContext<Account>, action: GetAccountByUsername) {
-
-    return this.loginService.getLogin(action.username).pipe(
-      mergeMap((id: string) => this.store.dispatch(new GetAccount(id))));
   }
 
   private toDate(date: moment.Moment | string) {
