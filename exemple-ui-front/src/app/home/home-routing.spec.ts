@@ -12,11 +12,9 @@ describe('HomeRouting', () => {
   beforeEach(() => {
 
     TestBed.configureTestingModule({
-      declarations: [
-        MockComponents(HomeComponent)
-      ],
       imports: [
-        RouterModule
+        RouterModule,
+        MockComponents(HomeComponent)
       ],
       providers: [
         provideRouter(HOME_ROUTES)
